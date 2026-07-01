@@ -1,0 +1,98 @@
+services:
+  rooms-db:
+    image: postgres:16-alpine
+    container_name: rooms-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: rooms_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - rooms-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rooms_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - microservices-network
+
+  reservations-db:
+    image: postgres:16-alpine
+    container_name: reservations-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: reservations_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - reservations-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reservations_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - microservices-network
+
+  svc-rooms:
+    build:
+      context: ./svc-romms
+      dockerfile: Dockerfile
+    container_name: svc-rooms
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://rooms-db:5432/rooms_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8081:8081"
+    depends_on:
+      rooms-db:
+        condition: service_healthy
+    networks:
+      - microservices-network
+
+  svc-reservations:
+    build:
+      context: ./svc-reservations
+      dockerfile: Dockerfile
+    container_name: svc-reservations
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://reservations-db:5432/reservations_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      ROOMS_SERVICE_URL: http://svc-rooms:8081
+    ports:
+      - "8082:8082"
+    depends_on:
+      reservations-db:
+        condition: service_healthy
+      svc-rooms:
+        condition: service_started
+    networks:
+      - microservices-network
+
+  nginx-gateway:
+    image: nginx:alpine
+    container_name: nginx-gateway
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - svc-rooms
+      - svc-reservations
+    networks:
+      - microservices-network
+
+volumes:
+  rooms-db-data:
+  reservations-db-data:
+
+networks:
+  microservices-network:
+    driver: bridge

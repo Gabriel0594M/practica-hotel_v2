@@ -1,0 +1,11 @@
+{
+    "java.compile.nullAnalysis.mode": "disabled",
+    "java.import.maven.enabled": true,
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.project.sourcePaths": [
+        "svc-romms/src/main/java",
+        "svc-romms/src/test/java",
+        "svc-reservations/src/main/java",
+        "svc-reservations/src/test/java"
+    ]
+}
