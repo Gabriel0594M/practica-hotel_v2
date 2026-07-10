@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request){
 
 
-        log.warn("Recurso duplicado: {} - Path: {}", ex.getMessage(), request.getRequestURI());
+        log.warn("El Recurso duplicado: {} - Path: {}", ex.getMessage(), request.getRequestURI());
 
         ErrorResponse errorResponse = new ErrorResponse.ErrorResponseBuilder()
               .timestamp(LocalDateTime.now())
@@ -70,7 +70,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request){
 
 
-        log.warn("Violación de regla de negocio: {} - Path: {}", ex.getMessage(), request.getRequestURI());
+        log.warn("Violación de la regla de negocio: {} - Path: {}", ex.getMessage(), request.getRequestURI());
 
         ErrorResponse errorResponse = new ErrorResponse.ErrorResponseBuilder()
               .timestamp(LocalDateTime.now())
@@ -90,7 +90,7 @@ public class GlobalExceptionHandler {
             MethodArgumentNotValidException ex,
             HttpServletRequest request) {
 
-        log.warn("Error de validación: {} - Path: {}", ex.getMessage(), request.getRequestURI());
+        log.warn("Error de validación en : {} - Path: {}", ex.getMessage(), request.getRequestURI());
 
        Map<String, String> validationErrors = new HashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(error -> {
@@ -105,7 +105,7 @@ public class GlobalExceptionHandler {
                 .timestamp(LocalDateTime.now())
                 .status(HttpStatus.BAD_REQUEST.value())
                 .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
-                .message("Error de validación" + validationErrors)
+                .message("Error de validación: " + validationErrors)
                 .path(request.getRequestURI())
                 //.validationErrors(validationErrors)
                 .build();
@@ -141,7 +141,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request){
 
 
-        log.warn("Error inesperado: {} - Path: {} - Error: {}", request.getRequestURI(), ex.getMessage(), ex);
+        log.warn("Error inesperado : {} - Path: {} - Error: {}", request.getRequestURI(), ex.getMessage(), ex);
 
         ErrorResponse errorResponse = new ErrorResponse.ErrorResponseBuilder()
               .timestamp(LocalDateTime.now())

@@ -25,7 +25,7 @@ public class GlobalExceptionHandler {
             ResourceNotFoundException ex,
             HttpServletRequest request) {
 
-        log.warn("Recurso no encontrado: {} - Path: {}", ex.getMessage(), request.getRequestURI());
+        log.warn("Recurso no encontrado : {} - Path: {}", ex.getMessage(), request.getRequestURI());
 
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
@@ -44,7 +44,7 @@ public class GlobalExceptionHandler {
             BusinessRuleException ex,
             HttpServletRequest request) {
 
-        log.warn("Incumplimiento de regla de negocio: {} - Path: {}", ex.getMessage(), request.getRequestURI());
+        log.warn("Incumplimiento de regla de negocio : {} - Path: {}", ex.getMessage(), request.getRequestURI());
 
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
